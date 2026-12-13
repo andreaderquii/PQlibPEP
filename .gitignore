@@ -24,3 +24,10 @@ desktop.ini
 /benchmarks/results/tmp/
 /scripts/.validation-tmp/
 # Keep the research archive tracked; it is intentionally outside Cargo targets.
+
+# New benchmark runs and Python caches
+/benchmarks/results/runs/
+__pycache__/
+*.pyc
+
+/material/

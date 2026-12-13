@@ -6,7 +6,6 @@ function Get-PqPepProjectPaths {
         throw 'Cannot find Cargo.toml in the parent of scripts/. Keep the project directory structure intact.'
     }
     $results = Join-Path $root 'benchmarks/results'
-    New-Item -ItemType Directory -Path $results -Force -ErrorAction Stop | Out-Null
     [pscustomobject]@{ Root = $root; Results = $results }
 }
 

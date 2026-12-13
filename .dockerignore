@@ -1,0 +1,6 @@
+.git
+target
+lab/material
+benchmarks/results
+**/__pycache__
+*.zip

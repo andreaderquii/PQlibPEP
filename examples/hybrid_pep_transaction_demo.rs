@@ -13,7 +13,7 @@
 
 use std::time::Instant;
 
-use rand::{rngs::OsRng, RngCore};
+use rand::rngs::OsRng;
 
 use pq_libpep::algebra::ring::{PolyRq, Q};
 

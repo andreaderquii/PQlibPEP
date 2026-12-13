@@ -4,34 +4,27 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common/ProjectPaths.ps1')
 $projectPaths = Get-PqPepProjectPaths -ScriptsDirectory $PSScriptRoot
 $projectRoot = $projectPaths.Root
-$resultsDirectory = $projectPaths.Results
 function Invoke-DockerChecked([string[]]$DockerArguments) {
     & docker @DockerArguments
     if ($LASTEXITCODE -ne 0) { throw ('Docker failed: docker ' + ($DockerArguments -join ' ')) }
 }
-$binarySource = Join-Path $projectRoot 'src\bin\pqpep_lab.rs'
-$rolesSource = Join-Path $projectRoot 'src\lib\core\pep_roles.rs'
-if (-not (Test-Path $binarySource) -or -not (Select-String -LiteralPath $binarySource -SimpleMatch '"reference" => ' -Quiet)) {
-    throw 'Replace src\bin\pqpep_lab.rs with the file from THIS patch first; reference is missing.'
-}
-if (-not (Test-Path $rolesSource) -or -not (Select-String -LiteralPath $rolesSource -SimpleMatch 'pub fn reference_pseudonym' -Quiet)) {
-    throw 'Replace src\lib\core\pep_roles.rs with the file from THIS patch first.'
-}
 if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'lab/compose.yaml') -PathType Leaf)) {
-    throw 'lab/compose.yaml is missing. Restore the existing lab/ directory from your original checkout; generated material is not included in this source ZIP.'
+    throw 'lab/compose.yaml is missing. Keep lab/ alongside scripts/ in the project root.'
 }
+$previousProfile = $env:PQPEP_PROFILE
+$previousIdentifier = $env:PQPEP_LAB_ID
 Push-Location -LiteralPath $projectRoot
 try {
     foreach ($path in @('lab\material\offline-prf-epoch.bin', 'lab\material\a\role.bin', 'lab\material\b\role.bin', 'lab\material\transcryptor\role.bin')) {
-        if (-not (Test-Path -LiteralPath $path)) { throw ('Missing existing material: ' + $path + '. This script does not regenerate keys.') }
+        if (-not (Test-Path -LiteralPath $path)) { throw ('Missing existing material: ' + $path + '. Run the fresh setup commands in README.md before using this launcher.') }
     }
     $compose = @('compose', '-f', 'lab/compose.yaml')
     Invoke-DockerChecked ($compose + @('down'))
     Invoke-DockerChecked ($compose + @('--profile', 'setup', 'build', 'setup'))
-    $env:PQPEP_PROFILE = 'paper'
-    $env:PQPEP_LAB_ID = 'patient-demo-001'
+    # Bundles define the actual parameter profile; do not override the caller's selection.
+    if (-not $env:PQPEP_LAB_ID) { $env:PQPEP_LAB_ID = 'patient-demo-001' }
     if (-not (Test-Path -LiteralPath 'lab\material\b\lab-reference.bin')) {
-        Invoke-DockerChecked ($compose + @('--profile', 'setup', 'run', '--rm', '-e', 'PQPEP_LAB_ID=patient-demo-001', '--entrypoint', 'pqpep-lab', 'setup', 'reference', '/material'))
+        Invoke-DockerChecked ($compose + @('--profile', 'setup', 'run', '--rm', '-e', ('PQPEP_LAB_ID=' + $env:PQPEP_LAB_ID), '--entrypoint', 'pqpep-lab', 'setup', 'reference', '/material'))
     } else {
         Write-Host '[REFERENCE] Keeping the existing lab-reference.bin. B will check its context and exact results.'
     }
@@ -55,4 +48,6 @@ try {
 
 } finally {
     Pop-Location
+    $env:PQPEP_PROFILE = $previousProfile
+    $env:PQPEP_LAB_ID = $previousIdentifier
 }

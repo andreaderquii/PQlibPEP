@@ -66,7 +66,8 @@ fn canonical_input_produces_domain_pseudonym_and_preserves_attribute() {
     println!("  [OK] TFHE client initialized");
     println!("  [OK] TFHE evaluator initialized");
     println!("  [OK] Recipient TFHE key initialized");
-    println!("  Setup time: {:?}", setup_start.elapsed());
+    let setup_time = setup_start.elapsed();
+    println!("  Setup time: {:?}", setup_time);
 
     // ----------------------------------------------------------
     // 3. DOMAIN CONTEXT AND CANONICAL IDENTIFIER
@@ -328,7 +329,7 @@ fn canonical_input_produces_domain_pseudonym_and_preserves_attribute() {
     println!("  [PASS] Request context mutation rejection");
     println!("  [PASS] Response mutation rejection");
 
-    println!("\n  TFHE setup time       : {:?}", setup_start.elapsed());
+    println!("\n  TFHE setup time       : {:?}", setup_time);
     println!("  Transcryptor time     : {:?}", evaluation_time);
     println!("  Total elapsed time    : {:?}", total_start.elapsed());
 

@@ -196,7 +196,7 @@ fn nc_polynomial_is_negacyclic() {
     // X^(n-1) * X = X^n = -1 mod (X^n + 1)
     assert_eq!(coeffs[0], Q - 1);
 
-    // Tutti gli altri coefficienti devono essere zero.
+    // All remaining coefficients must be zero.
     for &coeff in &coeffs[1..] {
         assert_eq!(coeff, 0);
     }
@@ -490,7 +490,7 @@ fn test_rlwr_prf_insufficient_modulus_chain() {
     let base = RlwrPrfBase::sample(&mut rng, n, q1, 2);
     let prf = RlwrPrf::new(base, vec![q0, q1]);
 
-    // 8 bit => depth 3, ma abbiamo solo q0, q1.
+    // Eight bits require depth 3, but only q0 and q1 are available.
     prf.evaluate(&[1, 0, 1, 1, 0, 0, 1, 0]);
 }
 

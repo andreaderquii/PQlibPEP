@@ -162,6 +162,6 @@ fn rlwe_hop_noise_sweep() {
     }
 
     println!("[PASS] All {REPETITIONS} chains decrypted correctly through {MAX_HOPS} hops.");
-    println!("LIMIT: chains reuse the same keys/rekeys and source ciphertext; randomness is refreshed for each hop.");
+    println!("LIMIT: chains reuse the same keys/rekeys; each chain starts with a fresh encryption and each hop uses fresh rerandomization.");
     println!("LIMIT: this measures correctness/noise and latency for the prototype parameters, not deployment security.");
 }

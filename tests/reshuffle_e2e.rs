@@ -1,15 +1,13 @@
-use pq_libpep::algebra::ring::PolyRq;
 use pq_libpep::core::id_encoding::string_to_id;
 use pq_libpep::core::params::{prf_modulus_chain, RING_DIMENSION};
 use pq_libpep::core::pseudonym::pseudonymize_32;
-use pq_libpep::core::reshuffle::{derive_reshuffle_factor, lift_prf_output_to_q};
+use pq_libpep::core::reshuffle::derive_reshuffle_factor;
 use pq_libpep::core::rlwr_prf::{RlwrPrf, RlwrPrfBase};
 
 use rand::rngs::StdRng;
 use rand::SeedableRng;
 
 const Q: u64 = 998_244_353;
-const P: u64 = 17;
 const N: usize = RING_DIMENSION;
 
 fn test_prf() -> RlwrPrf {

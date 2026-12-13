@@ -1,7 +1,7 @@
 use pq_libpep::algebra::ntt::ConcreteNttContext;
-use pq_libpep::algebra::ring::PolyRq; // Assicurati che il percorso della NTT sia corretto
+use pq_libpep::algebra::ring::PolyRq;
 
-/// Moltiplicazione negaciclica di riferimento (naive O(n^2)) per validare il test
+/// Naive O(n^2) negacyclic multiplication used as a reference.
 fn negacyclic_mul_naive(a: &[u64], b: &[u64], q: u64) -> Vec<u64> {
     let n = a.len();
     let mut result = vec![0u64; n];
@@ -27,17 +27,17 @@ fn test_ark_poly_with_ntt_multiplication() {
     let n = 16;
     let q = 998_244_353u64;
 
-    // 1. Creazione di due polinomi di test tramite la nostra struct PolyRq
+    // Create two test polynomials.
     let raw_a = vec![3, 2, 1, 6, 7, 8, 9, 1, 8, 0, 0, 0, 0, 0, 0, 0];
     let raw_b = vec![1, 5, 4, 6, 7, 9, 2, 1, 4, 0, 0, 0, 0, 0, 0, 0];
 
     let poly_a = PolyRq::from_coeffs(&raw_a, n, q);
     let poly_b = PolyRq::from_coeffs(&raw_b, n, q);
 
-    // 2. Calcolo del risultato atteso con la moltiplicazione naive negaciclica
+    // Compute the expected negacyclic product.
     let expected_coeffs = negacyclic_mul_naive(&raw_a, &raw_b, q);
 
-    // 3. Esecuzione della NTT tramite concrete-ntt bridge
+    // Multiply using the concrete-ntt wrapper.
     let ntt_ctx = ConcreteNttContext::new(n, q);
 
     let mut coeffs_a = poly_a.to_coeffs_vec();
@@ -55,7 +55,7 @@ fn test_ark_poly_with_ntt_multiplication() {
 
     ntt_ctx.inverse(&mut coeffs_res);
 
-    // Normalizzazione per N^-1
+    // Normalise by N^-1.
     let n_inv = {
         let base = n as u64;
         let mut exp = q - 2;
@@ -76,21 +76,21 @@ fn test_ark_poly_with_ntt_multiplication() {
         *x = ((*x as u128 * n_inv as u128) % q as u128) as u64;
     }
 
-    // 4. Wrapping del risultato finale in un PolyRq basato su arkworks
+    // Wrap the result in PolyRq.
     let result_poly = PolyRq::from_coeffs(&coeffs_res, n, q);
     let mut final_vector = result_poly.to_coeffs_vec();
 
-    // Riportiamo il vettore alla dimensione n aggiungendo gli zeri di padding trimmati da arkworks
+    // Restore the fixed vector length with zero padding.
     final_vector.resize(n, 0);
 
-    // 5. Assert di verifica
+    // Compare with the reference.
     assert_eq!(
         final_vector, expected_coeffs,
-        "La moltiplicazione NTT con arkworks non coincide con il riferimento negaciclico!"
+        "NTT multiplication differs from the negacyclic reference"
     );
 
     println!(
-        "Test superato con successo! Risultato NTT: {:?}",
+        "NTT multiplication passed: {:?}",
         final_vector
     );
 }

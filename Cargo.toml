@@ -4,11 +4,12 @@ edition = "2021"
 version = "0.1.0"
 
 authors = [
-    "Andrea Derqui", "<andrea.derqui@ru.nl>"
+    "Andrea Derqui <andrea.derqui@ru.nl>"
 ]
 
-description = "Post-Quantum Library for polymorphic encryption and pseudonymization (RLWE)"
+description = "Experimental lattice-based pseudonym generation and RLWE proxy re-encryption"
 license = "Apache-2.0"
+repository = "https://github.com/andreaderquii/PQlibPEP"
 
 [lib]
 name = "pq_libpep"
@@ -29,9 +30,6 @@ rustls-pemfile = { version = "2", optional = true }
 concrete-ntt = "0.2.0"
 nc-polynomial = "0.2.0"
 rayon = "1.12.0"
-
-[dev-dependencies]
-criterion = { version = "0.5", features = ["html_reports"] }
 
 [lints.rust]
 unsafe_code = "deny"
